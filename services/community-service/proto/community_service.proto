@@ -1,0 +1,364 @@
+syntax = "proto3";
+
+package community;
+
+option go_package = "./";
+import "google/protobuf/timestamp.proto";
+import "google/protobuf/empty.proto";
+
+service CommunityService {
+  rpc GetJoinedCommunities(GetJoinedCommunitiesRequest) returns (GetJoinedCommunitiesResponse);
+  rpc GetPendingJoinRequests(GetPendingJoinRequestsRequest) returns (GetPendingJoinRequestsResponse);
+  rpc GetAvailableCommunities(GetAvailableCommunitiesRequest) returns (GetAvailableCommunitiesResponse);
+  rpc CreateCommunity(CreateCommunityRequest) returns (CreateCommunityResponse);
+  rpc RequestToJoinCommunity(RequestToJoinCommunityRequest) returns (RequestToJoinCommunityResponse);
+  rpc SearchCommunities(SearchCommunitiesRequest) returns (SearchCommunitiesResponse);
+  rpc GetCommunityDetails(GetCommunityDetailsRequest) returns (GetCommunityDetailsResponse);  
+  rpc ApproveCommunity(ApproveCommunityRequest) returns (ApproveCommunityResponse);
+  rpc GetPendingCommunities(GetPendingCommunitiesRequest) returns (GetPendingCommunitiesResponse);  
+  rpc GetCommunityMembers(GetCommunityMembersRequest) returns (GetCommunityMembersResponse);
+  rpc ManageMember(ManageMemberRequest) returns (ManageMemberResponse);
+  rpc GetCommunityThreads(GetCommunityThreadsRequest) returns (GetCommunityThreadsResponse);
+  rpc GetCommunityMedia(GetCommunityMediaRequest) returns (GetCommunityMediaResponse);
+  rpc GetCommunityJoinRequests(GetCommunityJoinRequestsRequest) returns (GetCommunityJoinRequestsResponse);
+  rpc HandleJoinRequest(HandleJoinRequestRequest) returns (HandleJoinRequestResponse);
+  
+  // Admin community category management
+  rpc ListCommunityCategories(ListCommunityCategoriesRequest) returns (ListCommunityCategoriesResponse);
+  rpc CreateCommunityCategory(CreateCommunityCategoryRequest) returns (CreateCommunityCategoryResponse);
+  rpc UpdateCommunityCategory(UpdateCommunityCategoryRequest) returns (UpdateCommunityCategoryResponse);
+  rpc DeleteCommunityCategory(DeleteCommunityCategoryRequest) returns (google.protobuf.Empty);
+  rpc GetCommunityCategory(GetCommunityCategoryRequest) returns (GetCommunityCategoryResponse);
+}
+
+message Community {
+  string id = 1;
+  string name = 2;
+  string description = 3;
+  string icon = 4;
+  string category_id = 5;
+  string category_name = 18;  // Adding category name for display
+  string banner = 6;
+  repeated string rules = 7;
+  string creator_id = 8;
+  string status = 9; 
+  int32 member_count = 10;
+  google.protobuf.Timestamp created_at = 11;
+  google.protobuf.Timestamp updated_at = 12;
+  bool is_joined = 13; 
+  string join_status = 14; 
+  User creator = 15; 
+  repeated CommunityMember moderators = 16;
+}
+
+message GetJoinedCommunitiesRequest {
+  string user_id = 1;
+  int32 page = 2;
+  int32 limit = 3;
+}
+
+message GetJoinedCommunitiesResponse {
+  bool success = 1;
+  string message = 2;
+  repeated Community communities = 3;
+  int32 total = 4;
+  bool has_more = 5;
+  int32 total_pages = 6;
+  int32 current_page = 7;
+}
+
+message GetPendingJoinRequestsRequest {
+  string user_id = 1;
+  int32 page = 2;
+  int32 limit = 3;
+}
+
+message GetPendingJoinRequestsResponse {
+  bool success = 1;
+  string message = 2;
+  repeated Community communities = 3;
+  int32 total = 4;
+  bool has_more = 5;
+  int32 total_pages = 6;
+  int32 current_page = 7;
+}
+
+message GetAvailableCommunitiesRequest {
+  string user_id = 1;
+  int32 page = 2;
+  int32 limit = 3;
+  string query = 4;
+  repeated string categories = 5;
+}
+
+message GetAvailableCommunitiesResponse {
+  bool success = 1;
+  string message = 2;
+  repeated Community communities = 3;
+  int32 total = 4;
+  bool has_more = 5;
+  int32 total_pages = 6;
+  int32 current_page = 7;
+}
+
+message CreateCommunityRequest {
+  string user_id = 1;
+  string name = 2;
+  string description = 3;
+  string icon = 4;
+  string category_id = 5;
+  string banner = 6;
+  repeated string rules = 7;
+}
+
+message CreateCommunityResponse {
+  bool success = 1;
+  string message = 2;
+  Community community = 3;
+}
+
+message RequestToJoinCommunityRequest {
+  string user_id = 1;
+  string community_id = 2;
+}
+
+message RequestToJoinCommunityResponse {
+  bool success = 1;
+  string message = 2;
+}
+
+message SearchCommunitiesRequest {
+  string user_id = 1;
+  string query = 2;
+  repeated string categories = 3;
+  int32 page = 4;
+  int32 limit = 5;
+}
+
+message SearchCommunitiesResponse {
+  bool success = 1;
+  string message = 2;
+  repeated Community communities = 3;
+  int32 total = 4;
+  bool has_more = 5;
+  int32 total_pages = 6;
+  int32 current_page = 7;
+}
+
+message GetCommunityDetailsRequest {
+  string user_id = 1;
+  string community_id = 2;
+}
+
+message GetCommunityDetailsResponse {
+  bool success = 1;
+  string message = 2;
+  Community community = 3;
+}
+
+message ApproveCommunityRequest {
+  string admin_id = 1;
+  string community_id = 2;
+  bool approved = 3;
+}
+
+message ApproveCommunityResponse {
+  bool success = 1;
+  string message = 2;
+}
+
+message GetPendingCommunitiesRequest {
+  string admin_id = 1;
+  int32 page = 2;
+  int32 limit = 3;
+}
+
+message GetPendingCommunitiesResponse {
+  bool success = 1;
+  string message = 2;
+  repeated Community communities = 3;
+  int32 total = 4;
+  bool has_more = 5;
+  int32 total_pages = 6;
+  int32 current_page = 7;
+}
+
+message User {
+  string id = 1;
+  string username = 2;
+  string name = 3;
+  string profile_picture = 4;
+  bool is_verified = 5;
+}
+
+message CommunityMember {
+  string id = 1;
+  string user_id = 2;
+  string community_id = 3;
+  string status = 4; 
+  string role = 5; 
+  google.protobuf.Timestamp joined_at = 6;
+  User user = 7; 
+}
+
+message GetCommunityMembersRequest {
+  string community_id = 1;
+  int32 page = 2;
+  int32 limit = 3;
+  string role = 4; 
+  string search = 5; 
+}
+
+message GetCommunityMembersResponse {
+  bool success = 1;
+  string message = 2;
+  repeated CommunityMember members = 3;  repeated CommunityMember moderators = 4; 
+  int32 total = 5;
+  int32 page = 6;
+  int32 limit = 7;
+  bool has_more = 8;
+}
+
+message ManageMemberRequest {
+  string community_id = 1;
+  string user_id = 2;
+  string action = 3; 
+  string requester_id = 4; 
+}
+
+message ManageMemberResponse {
+  bool success = 1;
+  string message = 2;
+}
+
+message Thread {
+  string id = 1;
+  string title = 2;
+  string content = 3;
+  string author_id = 4;
+  string community_id = 5;
+  int32 likes = 6;
+  int32 replies = 7;
+  google.protobuf.Timestamp created_at = 8;
+  google.protobuf.Timestamp updated_at = 9;
+  User author = 10;
+  bool is_liked = 11;
+}
+
+message GetCommunityThreadsRequest {
+  string community_id = 1;
+  int32 page = 2;
+  int32 limit = 3;
+  string sort = 4; 
+}
+
+message GetCommunityThreadsResponse {
+  bool success = 1;
+  string message = 2;
+  repeated Thread threads = 3;
+  bool has_more = 4;
+}
+
+message Media {
+  string id = 1;
+  string url = 2;
+  string type = 3; 
+  string thread_id = 4;
+  google.protobuf.Timestamp created_at = 5;
+  User author = 6;
+}
+
+message GetCommunityMediaRequest {
+  string community_id = 1;
+  int32 page = 2;
+  int32 limit = 3;
+}
+
+message GetCommunityMediaResponse {
+  bool success = 1;
+  string message = 2;
+  repeated Media media = 3;
+  bool has_more = 4;
+  int32 page = 5;
+}
+
+message JoinRequest {
+  string id = 1;
+  string user_id = 2;
+  string community_id = 3;
+  string status = 4; 
+  google.protobuf.Timestamp requested_at = 5;
+  User user = 6;
+}
+
+message GetCommunityJoinRequestsRequest {
+  string community_id = 1;
+  int32 page = 2;
+  int32 limit = 3;
+}
+
+message GetCommunityJoinRequestsResponse {
+  bool success = 1;
+  string message = 2;
+  repeated JoinRequest requests = 3;
+  int32 total = 4;
+  int32 page = 5;
+  int32 limit = 6;
+  bool has_more = 7;
+}
+
+message HandleJoinRequestRequest {
+  string request_id = 1;
+  string action = 2; 
+  string requester_id = 3; 
+}
+
+message HandleJoinRequestResponse {
+  bool success = 1;
+  string message = 2;
+}
+
+// Community Category messages
+message CommunityCategoryInfo {
+  string id = 1;
+  string name = 2;
+  string description = 3;
+  int32 community_count = 4;
+}
+
+message ListCommunityCategoriesRequest {}
+
+message ListCommunityCategoriesResponse {
+  repeated CommunityCategoryInfo categories = 1;
+}
+
+message CreateCommunityCategoryRequest {
+  string name = 1;
+  string description = 2;
+}
+
+message CreateCommunityCategoryResponse {
+  CommunityCategoryInfo category = 1;
+}
+
+message UpdateCommunityCategoryRequest {
+  string id = 1;
+  string name = 2;
+  string description = 3;
+}
+
+message UpdateCommunityCategoryResponse {
+  CommunityCategoryInfo category = 1;
+}
+
+message DeleteCommunityCategoryRequest {
+  string id = 1;
+}
+
+message GetCommunityCategoryRequest {
+  string id = 1;
+}
+
+message GetCommunityCategoryResponse {
+  CommunityCategoryInfo category = 1;
+}

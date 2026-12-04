@@ -1,0 +1,399 @@
+
+
+syntax = "proto3";
+
+package thread;
+
+
+option go_package = "./"; 
+
+import "google/protobuf/timestamp.proto";
+import "google/protobuf/empty.proto"; 
+service ThreadService {
+  rpc CreateThread (CreateThreadRequest) returns (CreateThreadResponse);
+  rpc GetThreads (GetThreadsRequest) returns (GetThreadsResponse);
+  rpc GetThreadDetail (GetThreadDetailRequest) returns (GetThreadDetailResponse); 
+ 
+  rpc InteractThread (InteractRequest) returns (InteractionResponse);     
+  rpc PinThread (PinRequest) returns (google.protobuf.Empty);             
+  rpc UnpinThread (PinRequest) returns (google.protobuf.Empty); 
+  rpc DeleteThread (DeleteThreadRequest) returns (google.protobuf.Empty); 
+
+  rpc CreateReply (CreateReplyRequest) returns (CreateReplyResponse);
+  rpc GetReplies (GetRepliesRequest) returns (GetRepliesResponse);
+  rpc DeleteReply (DeleteReplyRequest) returns (google.protobuf.Empty);    
+  rpc InteractReply (InteractRequest) returns (InteractionResponse);
+  rpc ListCategories (ListCategoriesRequest) returns (ListCategoriesResponse);
+  
+  // Admin category management
+  rpc CreateCategory (CreateCategoryRequest) returns (CreateCategoryResponse);
+  rpc UpdateCategory (UpdateCategoryRequest) returns (UpdateCategoryResponse);
+  rpc DeleteCategory (DeleteCategoryRequest) returns (google.protobuf.Empty);
+  rpc GetCategory (GetCategoryRequest) returns (GetCategoryResponse);
+
+    rpc GetTrendingHashtags(GetTrendingHashtagsRequest) returns (GetTrendingHashtagsResponse);
+  rpc GetThreadReplies(GetThreadRepliesRequest) returns (GetThreadRepliesResponse);
+
+  rpc GetBookmarkedThreads(GetBookmarkedThreadsRequest) returns (GetThreadsResponse);
+  
+  
+  rpc SearchThreads(SearchThreadsRequest) returns (SearchThreadsResponse);
+  rpc SearchMedia(SearchMediaRequest) returns (SearchMediaResponse);
+  rpc GetThreadsByHashtag(GetThreadsByHashtagRequest) returns (GetThreadsByHashtagResponse);
+
+}
+
+
+
+
+
+enum ReplySetting {
+  REPLY_SETTING_UNSPECIFIED = 0;
+  EVERYONE = 1;
+  ACCOUNTS_YOU_FOLLOW = 2;
+  VERIFIED_ACCOUNTS = 3;
+}
+
+enum PollStatus {
+  POLL_STATUS_UNSPECIFIED = 0;
+  ACTIVE = 1;
+  CLOSED = 2;
+}
+
+
+enum InteractionAction {
+  INTERACTION_ACTION_UNSPECIFIED = 0;
+  LIKE = 1;
+  UNLIKE = 2;
+  REPOST = 3;       
+  UNREPOST = 4;     
+  BOOKMARK = 5;     
+  UNBOOKMARK = 6;   
+  VOTE = 7;         
+}
+
+
+enum InteractionTargetType {
+  INTERACTION_TARGET_TYPE_UNSPECIFIED = 0;
+  THREAD = 1;
+  REPLY = 2;
+}
+
+
+
+
+
+
+
+message CategoryInfo {
+  string id = 1;          
+  string name = 2;
+  string description = 3; 
+  int64 thread_count = 4; 
+  string color = 5;
+  google.protobuf.Timestamp created_at = 6;
+}
+
+
+
+
+message PollInfo {
+    string id = 1;            
+    string question = 2;
+    repeated string options = 3; 
+    PollStatus status = 4;       
+    google.protobuf.Timestamp expires_at = 5;
+    
+    map<int32, int64> results = 6;
+    int64 total_votes = 7;      
+    
+    int32 user_vote_index = 8;  
+}
+
+
+
+
+message CreateThreadRequest {
+  string user_id = 1;
+  string content = 2;
+  repeated string media_urls = 3;
+  ReplySetting reply_setting = 4;
+  repeated string category_ids = 5;
+  PollInput poll = 6;             
+  google.protobuf.Timestamp scheduled_at = 7;
+  string community_id = 8;
+  bool is_initiator_admin = 9; 
+  string parent_thread_id = 10;
+}
+
+
+message PollInput {
+  string question = 1;
+  repeated string options = 2;
+  int32 duration_minutes = 3;
+}
+
+message CreateThreadResponse {
+  string thread_id = 1;
+  string message = 2;
+  
+  
+}
+
+message GetThreadsRequest {
+    int32 page = 1;
+    int32 page_size = 2;
+    string user_id = 3;             
+    string feed_type = 4;           
+    string target_user_id = 5;      
+    string community_id = 6;        
+    
+    repeated string following_ids = 7;        
+    repeated string joined_community_ids = 8; 
+    bool only_threads = 9;          
+    bool only_replies = 10;         
+}
+
+message ThreadProto {
+    string id = 1;
+    string user_id = 2;
+    string content = 3;
+    repeated string media_urls = 4;
+    ReplySetting reply_setting = 5;
+    repeated CategoryInfo categories = 6;
+    google.protobuf.Timestamp created_at = 7;
+    google.protobuf.Timestamp published_at = 8;
+    google.protobuf.Timestamp scheduled_at = 9; 
+    string community_id = 10;
+    PollInfo poll = 11;
+    
+    int32 like_count = 20;
+    int32 reply_count = 21;
+    int32 repost_count = 22;
+    int32 bookmark_count = 23;
+    
+    bool is_liked = 24;
+    bool is_bookmarked = 25;
+    bool is_reposted = 26;
+      bool is_pinned_by_author = 27; 
+    bool is_advertisement = 28;
+    bool has_replied = 29;
+    
+    bool is_repost_type = 30;
+    string reposter_id = 31;
+    ThreadProto original_thread = 32;
+    string parent_thread_id = 33;
+    
+}
+
+
+message GetThreadsResponse {
+    repeated ThreadProto threads = 1;
+    bool has_more = 2; 
+    int64 total_count = 3; 
+}
+
+message GetThreadDetailRequest {
+    string thread_id = 1;
+    string user_id = 2; 
+}
+
+message GetThreadDetailResponse {
+    ThreadProto thread = 1;
+}
+
+message DeleteThreadRequest {
+    string thread_id = 1;
+    string user_id = 2; 
+}
+
+
+
+message InteractRequest {
+    string target_id = 1;           
+    string user_id = 2;             
+    InteractionAction action = 3;   
+    InteractionTargetType target_type = 4; 
+    
+    int32 option_index = 5;         
+}
+
+
+message InteractionResponse {
+    bool success = 1; 
+    
+    int32 like_count = 2;
+    int32 repost_count = 3;
+    int32 bookmark_count = 4;
+    bool is_liked = 5;
+    bool is_bookmarked = 6;
+    bool is_reposted = 7;
+    
+    PollInfo poll_results = 8;
+}
+
+
+
+message PinRequest {
+    string thread_id = 1;
+    string user_id = 2; 
+}
+
+
+
+message CreateReplyRequest {
+    string thread_id = 1;   
+    string user_id = 2;     
+    string content = 3;
+    repeated string media_urls = 4; 
+}
+
+message ReplyProto {
+    string id = 1;          
+    string user_id = 2;     
+    string thread_id = 3;   
+    string content = 4;
+    repeated string media_urls = 5;
+    google.protobuf.Timestamp created_at = 6;
+    
+    int32 like_count = 10;
+    bool is_liked = 11;     
+}
+
+message CreateReplyResponse {
+    ReplyProto reply = 1; 
+}
+
+message GetRepliesRequest {
+    string thread_id = 1;   
+    string user_id = 2;     
+    int32 page = 3;
+    int32 page_size = 4;
+}
+
+message GetRepliesResponse {
+    repeated ReplyProto replies = 1;
+    bool has_more = 2;
+}
+
+message DeleteReplyRequest {
+    string reply_id = 1;
+    string user_id = 2; 
+}
+
+
+
+message ListCategoriesRequest {}
+message ListCategoriesResponse { repeated CategoryInfo categories = 1; }
+
+// Admin category management messages
+message CreateCategoryRequest {
+  string name = 1;
+  string description = 2;
+  string color = 3;
+}
+
+message CreateCategoryResponse {
+  CategoryInfo category = 1;
+}
+
+message UpdateCategoryRequest {
+  string id = 1;
+  string name = 2;
+  string description = 3;
+  string color = 4;
+}
+
+message UpdateCategoryResponse {
+  CategoryInfo category = 1;
+}
+
+message DeleteCategoryRequest {
+  string id = 1;
+}
+
+message GetCategoryRequest {
+  string id = 1;
+}
+
+message GetCategoryResponse {
+  CategoryInfo category = 1;
+}
+
+
+
+
+
+message HashtagInfo {
+  string tag = 1;
+  int64 thread_count = 2;
+}
+
+message GetTrendingHashtagsRequest {
+  int32 limit = 1; 
+}
+
+message GetTrendingHashtagsResponse {
+  repeated HashtagInfo hashtags = 1;
+}
+
+message GetBookmarkedThreadsRequest {
+  string user_id = 1;
+  int32 page = 2;
+  int32 page_size = 3;
+}
+
+
+message GetThreadRepliesRequest {
+  string thread_id = 1;
+  string user_id = 2;
+  int32 page = 3;
+  int32 page_size = 4;
+}
+
+message GetThreadRepliesResponse {
+  repeated ThreadProto replies = 1;
+  bool has_more = 2;
+  int64 total = 3;
+}
+
+
+message SearchThreadsRequest {
+  string query = 1;
+  int32 page = 2;
+  int32 limit = 3;
+  string sort_by = 4; 
+  string requester_id = 5;
+}
+
+message SearchThreadsResponse {
+  repeated ThreadProto threads = 1;
+  bool has_more = 2;
+  int64 total = 3;
+}
+
+message SearchMediaRequest {
+  string query = 1;
+  int32 page = 2;
+  int32 limit = 3;
+  string requester_id = 4;
+}
+
+message SearchMediaResponse {
+  repeated ThreadProto threads = 1; 
+  bool has_more = 2;
+  int64 total = 3;
+}
+
+message GetThreadsByHashtagRequest {
+  string hashtag = 1;
+  int32 page = 2;
+  int32 limit = 3;
+  string requester_id = 4;
+}
+
+message GetThreadsByHashtagResponse {
+  repeated ThreadProto threads = 1;
+  bool has_more = 2;
+  int64 total = 3;
+}

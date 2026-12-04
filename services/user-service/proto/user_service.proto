@@ -1,0 +1,579 @@
+syntax = "proto3";
+
+package user;
+
+option go_package = "./";
+import "google/protobuf/timestamp.proto"; 
+
+service UserService {
+  rpc RegisterUser(RegisterUserRequest) returns (RegisterUserResponse);
+  rpc LoginUser(LoginUserRequest) returns (LoginUserResponse);
+  rpc LoginOrRegisterGoogleUser(LoginOrRegisterGoogleUserRequest) returns (LoginUserResponse);
+  rpc RefreshToken(RefreshTokenRequest) returns (RefreshTokenResponse);
+  rpc SendVerificationCode(SendVerificationCodeRequest) returns (SendVerificationCodeResponse);
+  rpc VerifyCode(VerifyCodeRequest) returns (VerifyCodeResponse);
+  rpc FindAccountByEmail(FindAccountByEmailRequest) returns (FindAccountByEmailResponse);
+  rpc VerifySecurityAnswer(VerifySecurityAnswerRequest) returns (VerifySecurityAnswerResponse);
+  rpc ResetForgottenPassword(ResetForgottenPasswordRequest) returns (ResetForgottenPasswordResponse);
+  rpc GetMe (GetMeRequest) returns (GetMeResponse);
+  rpc GetFollowingList (UserRequest) returns (UserListResponse); 
+  rpc GetUsersBatch (GetUsersBatchRequest) returns (GetUsersBatchResponse);
+  rpc GetTopUsersFollowers (GetTopUsersFollowerRequest) returns (GetTopUsersFollowerResponse);
+  rpc RequestPremiumVerification(RequestPremiumVerificationRequest) returns (RequestPremiumVerificationResponse);
+  rpc GetUserByUsername(GetUserByUsernameRequest) returns (GetUserByUsernameResponse);  rpc UpdateUserProfile(UpdateUserProfileRequest) returns (UpdateUserProfileResponse);
+  rpc CompleteGoogleUserProfile(CompleteGoogleUserProfileRequest) returns (CompleteGoogleUserProfileResponse);
+  rpc FollowUser(FollowUserRequest) returns (FollowUserResponse);
+  rpc UnfollowUser(UnfollowUserRequest) returns (UnfollowUserResponse);
+  rpc GetUserFollowers(GetUserFollowersRequest) returns (GetUserFollowersResponse);
+  rpc GetUserFollowing(GetUserFollowingRequest) returns (GetUserFollowingResponse);
+  rpc SearchUsers(SearchUsersRequest) returns (SearchUsersResponse);
+
+  rpc BlockUser(BlockUserRequest) returns (BlockUserResponse);
+  rpc UnblockUser(UnblockUserRequest) returns (UnblockUserResponse);
+  rpc IsUserBlocked(IsUserBlockedRequest) returns (IsUserBlockedResponse);
+  rpc GetBlockedUsers(GetBlockedUsersRequest) returns (GetBlockedUsersResponse);
+  rpc ReportUser(ReportUserRequest) returns (ReportUserResponse);
+  rpc GetUserReports(GetUserReportsRequest) returns (GetUserReportsResponse);
+  rpc GetAllReports(GetAllReportsRequest) returns (GetAllReportsResponse);
+  rpc UpdateReportStatus(UpdateReportStatusRequest) returns (UpdateReportStatusResponse);
+
+  // Admin-specific methods
+  rpc AdminGetUsers(AdminGetUsersRequest) returns (AdminGetUsersResponse);
+  rpc AdminBanUser(AdminBanUserRequest) returns (AdminBanUserResponse);
+  rpc AdminUnbanUser(AdminUnbanUserRequest) returns (AdminUnbanUserResponse);
+  rpc AdminPromoteUser(AdminPromoteUserRequest) returns (AdminPromoteUserResponse);
+  rpc AdminGetPremiumRequests(AdminGetPremiumRequestsRequest) returns (AdminGetPremiumRequestsResponse);
+  rpc AdminUpdatePremiumRequestStatus(AdminUpdatePremiumRequestStatusRequest) returns (AdminUpdatePremiumRequestStatusResponse);
+  rpc AdminGetReports(AdminGetReportsRequest) returns (AdminGetReportsResponse);  rpc AdminGetDashboardStats(AdminGetDashboardStatsRequest) returns (AdminGetDashboardStatsResponse);
+  rpc AdminSendNewsletter(AdminSendNewsletterRequest) returns (AdminSendNewsletterResponse);
+  rpc AdminGetNewsletterSubscribers(AdminGetNewsletterSubscribersRequest) returns (AdminGetNewsletterSubscribersResponse);
+}
+
+message UserProfileInfo {
+  string id = 1;                       
+  string name = 2;
+  string username = 3;
+  string email = 4;                    
+  string gender = 5;                   
+  string date_of_birth = 6;          
+  string bio = 7;
+  string profile_picture = 8;        
+  string banner = 9;                 
+  google.protobuf.Timestamp created_at = 10; 
+  bool is_verified = 11;             
+  bool is_private = 12;              
+  bool is_email_verified = 13;       
+  int64 follower_count = 14;
+  int64 following_count = 15;
+  bool is_admin = 16;
+  bool is_following = 17;
+}
+
+message RegisterUserRequest {
+  string name = 1;
+  string username = 2;
+  string email = 3;
+  string password = 4;
+  string confirm_password = 5;
+  string gender = 6;
+  string profile_picture = 7;        
+  string banner = 8;                 
+  string date_of_birth = 9;          
+  bool is_subscribe = 10;            
+  string security_question = 11;
+  string security_answer = 12;
+}
+
+message RegisterUserResponse {
+  string id = 1;
+}
+
+message LoginUserRequest {
+  string email = 1;
+  string password = 2;
+}
+
+message LoginUserResponse {
+  string accessToken = 1;
+  string refreshToken = 2;
+  bool isNewUser = 3;
+}
+
+message RefreshTokenRequest {
+  string refreshToken = 1;
+}
+
+message RefreshTokenResponse {
+  string accessToken = 1;
+  string refreshToken = 2;
+}
+
+message SendVerificationCodeRequest {
+  string email = 1;
+}
+
+message SendVerificationCodeResponse {
+  bool success = 1;
+  string message = 2;
+}
+
+message VerifyCodeRequest {
+  string email = 1;
+  string code = 2;
+}
+
+message VerifyCodeResponse {
+  bool success = 1;
+  string message = 2;
+  string redirect_url = 3;
+}
+
+message LoginOrRegisterGoogleUserRequest {
+  string google_id = 1;
+  string email = 2;
+  string name = 3;
+  string picture = 4;
+}
+
+message FindAccountByEmailRequest {
+  string email = 1;
+}
+
+message FindAccountByEmailResponse {
+  string security_question_text = 1; 
+}
+
+message VerifySecurityAnswerRequest {
+  string email = 1;
+  string security_answer = 2;
+}
+
+message VerifySecurityAnswerResponse {
+  bool success = 1;
+  string message = 2;
+}
+
+message ResetForgottenPasswordRequest {
+  string email = 1;
+  string security_answer = 2; 
+  string new_password = 3;
+}
+
+message ResetForgottenPasswordResponse {
+  bool success = 1;
+  string message = 2;
+}
+
+message GetUserRequest { 
+  string user_id = 1; 
+}
+
+message GetUserResponse {
+  UserInfo user = 1; 
+}
+
+message UserRequest { 
+  string user_id = 1; 
+}
+
+message UserListResponse { 
+  repeated string user_ids = 1; 
+}
+
+message GetTopUsersFollowerRequest {
+    string limit = 1;
+}
+
+message GetTopUsersFollowerResponse {
+    repeated UserInfo users = 1;
+}
+
+message GetMeRequest {}
+
+message GetMeResponse {
+  UserProfileInfo user = 1;
+}
+
+message UserBasicInfo {
+  string id = 1;
+  string name = 2;
+  string username = 3;
+  string profile_picture = 4;
+  bool is_verified = 5;
+}
+
+message GetUsersBatchRequest { 
+  repeated string user_ids = 1; 
+}
+
+message GetUsersBatchResponse { 
+  repeated UserInfo users = 1; 
+} 
+
+message UserInfo {
+  string id = 1;
+  string name = 2;
+  string username = 3;
+  string email = 4;                    
+  string gender = 5;
+  string date_of_birth = 6;          
+  string bio = 7;
+  string profile_picture = 8;
+  string banner = 9;
+  google.protobuf.Timestamp created_at = 10;
+  bool is_verified = 11;
+  bool is_private = 12;
+  bool is_email_verified = 13;
+  int64 follower_count = 14;
+  int64 following_count = 15;
+  bool is_admin = 16;                 
+  string location = 17;              
+  string website = 18;
+  bool is_banned = 19;               
+}
+
+message RequestPremiumVerificationRequest {
+  string national_identity_number = 1;
+  string reason = 2;
+  string face_picture_url = 3;
+}
+
+message RequestPremiumVerificationResponse {
+  string request_id = 1; 
+  string message = 2;
+  bool success = 3;
+}
+
+message GetUserByUsernameRequest {
+  string username = 1;
+  string token = 2; 
+}
+
+message GetUserByUsernameResponse {
+  UserProfileInfo profile = 1;
+}
+
+message UpdateUserProfileRequest {
+  string user_id = 1;
+  string name = 2;
+  string username = 3;
+  string bio = 4;
+  string profile_picture = 5;
+  string banner_image = 6;
+  string gender = 7;
+  string date_of_birth = 8;
+  string password = 9;
+}
+
+message UpdateUserProfileResponse {
+  UserProfileInfo profile = 1;
+}
+
+message CompleteGoogleUserProfileRequest {
+  string date_of_birth = 1;
+  string gender = 2;
+}
+
+message CompleteGoogleUserProfileResponse {
+  bool success = 1;
+  string message = 2;
+}
+
+message FollowUserRequest {
+  string follower_user_id = 1;
+  string followed_username = 2;
+}
+
+message FollowUserResponse {
+  bool success = 1;
+  string message = 2;
+}
+
+message UnfollowUserRequest {
+  string follower_user_id = 1;
+  string followed_username = 2;
+}
+
+message UnfollowUserResponse {
+  bool success = 1;
+  string message = 2;
+}
+
+message GetUserFollowersRequest {
+  string username = 1;
+  int32 page = 2;
+  int32 limit = 3;
+}
+
+message GetUserFollowersResponse {
+  repeated UserInfo users = 1;
+  bool has_more = 2;
+}
+
+message GetUserFollowingRequest {
+  string username = 1;
+  int32 page = 2;
+  int32 limit = 3;
+}
+
+message GetUserFollowingResponse {
+  repeated UserInfo users = 1;
+  bool has_more = 2;
+}
+
+message SearchUsersRequest {
+  string query = 1;
+  int32 page = 2;
+  int32 limit = 3;
+}
+message SearchUsersResponse {
+  repeated UserInfo users = 1;
+  int64 total = 2;
+  bool has_more = 3;
+}
+
+message BlockUserRequest {
+  string blocker_user_id = 1;
+  string blocked_username = 2;
+}
+
+message BlockUserResponse {
+  bool success = 1;
+  string message = 2;
+}
+
+message UnblockUserRequest {
+  string blocker_user_id = 1;
+  string blocked_username = 2;
+}
+
+message UnblockUserResponse {
+  bool success = 1;
+  string message = 2;
+}
+
+message IsUserBlockedRequest {
+  string user_id = 1;
+  string target_username = 2;
+}
+
+message IsUserBlockedResponse {
+  bool is_blocked = 1;
+  bool blocks_you = 2;
+}
+
+message GetBlockedUsersRequest {
+  string user_id = 1;
+  int32 page = 2;
+  int32 limit = 3;
+}
+
+message GetBlockedUsersResponse {
+  repeated UserInfo users = 1;
+  bool has_more = 2;
+  int64 total = 3;
+}
+
+
+message ReportUserRequest {
+  string reporter_user_id = 1;
+  string reported_username = 2;
+  string reason = 3;
+}
+
+message ReportUserResponse {
+  bool success = 1;
+  string message = 2;
+}
+
+message ReportInfo {
+  string id = 1;
+  UserInfo reporter = 2;
+  UserInfo reported_user = 3;
+  string reason = 4;
+  string status = 5;
+  UserInfo reviewer = 6;
+  string admin_notes = 7;
+  google.protobuf.Timestamp created_at = 8;
+  google.protobuf.Timestamp resolved_at = 9;
+}
+
+message GetUserReportsRequest {
+  string user_id = 1;
+  int32 page = 2;
+  int32 limit = 3;
+  string status = 4;
+}
+
+message GetUserReportsResponse {
+  repeated ReportInfo reports = 1;
+  bool has_more = 2;
+  int64 total = 3;
+}
+
+message GetAllReportsRequest {
+  string admin_id = 1;
+  int32 page = 2;
+  int32 limit = 3;
+  string status = 4;
+}
+
+message GetAllReportsResponse {
+  repeated ReportInfo reports = 1;
+  bool has_more = 2;
+  int64 total = 3;
+}
+
+message UpdateReportStatusRequest {
+  string admin_id = 1;
+  string report_id = 2;
+  string status = 3;
+  string admin_notes = 4;
+}
+
+message UpdateReportStatusResponse {
+  bool success = 1;
+  string message = 2;
+}
+
+// Admin-specific messages
+message AdminUserInfo {
+  string id = 1;
+  string name = 2;
+  string username = 3;
+  string email = 4;
+  bool is_verified = 5;
+  bool is_admin = 6;
+  bool is_banned = 7;
+  string profile_picture = 8;
+  google.protobuf.Timestamp created_at = 9;
+  int32 follower_count = 10;
+  int32 following_count = 11;
+}
+
+message AdminGetUsersRequest {
+  int32 page = 1;
+  int32 limit = 2;
+  string search = 3;
+}
+
+message AdminGetUsersResponse {
+  repeated AdminUserInfo users = 1;
+  int64 total_count = 2;
+}
+
+message AdminBanUserRequest {
+  string admin_id = 1;
+  string target_user_id = 2;
+  string reason = 3;
+}
+
+message AdminBanUserResponse {
+  bool success = 1;
+  string message = 2;
+}
+
+message AdminUnbanUserRequest {
+  string admin_id = 1;
+  string target_user_id = 2;
+}
+
+message AdminUnbanUserResponse {
+  bool success = 1;
+  string message = 2;
+}
+
+message AdminPromoteUserRequest {
+  string admin_id = 1;
+  string target_user_id = 2;
+}
+
+message AdminPromoteUserResponse {
+  bool success = 1;
+  string message = 2;
+}
+
+message PremiumRequestInfo {
+  string id = 1;
+  UserInfo user = 2;
+  string national_identity_number = 3;
+  string reason = 4;
+  string face_picture_url = 5;
+  string status = 6;
+  string admin_notes = 7;
+  google.protobuf.Timestamp requested_at = 8;
+  google.protobuf.Timestamp reviewed_at = 9;
+  UserInfo reviewer = 10;
+}
+
+message AdminGetPremiumRequestsRequest {
+  int32 page = 1;
+  int32 limit = 2;
+  string status = 3;
+}
+
+message AdminGetPremiumRequestsResponse {
+  repeated PremiumRequestInfo requests = 1;
+  int64 total_count = 2;
+}
+
+message AdminUpdatePremiumRequestStatusRequest {
+  string admin_id = 1;
+  string request_id = 2;
+  string status = 3;
+  string reason = 4;
+}
+
+message AdminUpdatePremiumRequestStatusResponse {
+  bool success = 1;
+  string message = 2;
+}
+
+message AdminGetReportsRequest {
+  int32 page = 1;
+  int32 limit = 2;
+  string status = 3;
+}
+
+message AdminGetReportsResponse {
+  repeated ReportInfo reports = 1;
+  int64 total_count = 2;
+}
+
+message AdminGetDashboardStatsRequest {}
+
+message AdminGetDashboardStatsResponse {
+  int64 total_users = 1;
+  int64 total_communities = 2;
+  int64 pending_reports = 3;
+  int64 pending_communities = 4;
+  int64 premium_requests = 5;
+  int64 active_users = 6;
+  int64 total_threads = 7;
+  int64 total_replies = 8;
+}
+
+// Newsletter management messages
+message AdminSendNewsletterRequest {
+  string admin_id = 1;
+  string subject = 2;
+  string content = 3;
+  bool send_to_all_users = 4; // if false, sends only to subscribed users
+}
+
+message AdminSendNewsletterResponse {
+  bool success = 1;
+  string message = 2;
+  int64 recipients_count = 3;
+}
+
+message AdminGetNewsletterSubscribersRequest {
+  string admin_id = 1;
+  int32 page = 2;
+  int32 limit = 3;
+}
+
+message AdminGetNewsletterSubscribersResponse {
+  repeated UserInfo users = 1;
+  int64 total_count = 2;
+}

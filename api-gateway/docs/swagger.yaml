@@ -1,0 +1,262 @@
+basePath: /
+definitions:
+  models.AdminCategoriesListResponse:
+    properties:
+      categories:
+        items:
+          $ref: '#/definitions/models.AdminCategoryResponse'
+        type: array
+      total:
+        type: integer
+    type: object
+  models.AdminCategoryResponse:
+    properties:
+      description:
+        type: string
+      id:
+        type: string
+      name:
+        type: string
+      threadCount:
+        type: integer
+    type: object
+  models.AdminUpdateCategoryRequest:
+    properties:
+      description:
+        type: string
+      name:
+        type: string
+    type: object
+  models.AdminUpdateCategoryResponse:
+    properties:
+      category:
+        $ref: '#/definitions/models.AdminCategoryResponse'
+      message:
+        type: string
+      success:
+        type: boolean
+    type: object
+  models.ApiResponse:
+    properties:
+      data: {}
+      error:
+        type: string
+      status:
+        type: string
+    type: object
+  models.ErrorResponse:
+    properties:
+      error:
+        type: string
+      status:
+        type: string
+    type: object
+  models.LoginRequest:
+    properties:
+      email:
+        type: string
+      password:
+        type: string
+    type: object
+  models.LoginResponse:
+    properties:
+      accessToken:
+        type: string
+      refreshToken:
+        type: string
+    type: object
+host: localhost:8000
+info:
+  contact: {}
+  title: YOOO BRO
+  version: "1.0"
+paths:
+  /api/admin/categories/threads:
+    get:
+      consumes:
+      - application/json
+      description: Get list of all thread categories (admin only)
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: List of thread categories
+          schema:
+            $ref: '#/definitions/models.AdminCategoriesListResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+        "403":
+          description: Admin access required
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Get all thread categories
+      tags:
+      - Admin
+  /api/admin/categories/threads/{categoryId}:
+    delete:
+      consumes:
+      - application/json
+      description: Delete a thread category by ID (admin only)
+      parameters:
+      - description: Thread Category ID
+        in: path
+        name: categoryId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Thread category deleted successfully
+          schema:
+            $ref: '#/definitions/models.ApiResponse'
+        "400":
+          description: Invalid category ID
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Delete a thread category
+      tags:
+      - Admin
+    put:
+      consumes:
+      - application/json
+      description: Update thread category name and description (admin only)
+      parameters:
+      - description: Category ID
+        in: path
+        name: categoryId
+        required: true
+        type: string
+      - description: Category update details
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/models.AdminUpdateCategoryRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Category updated successfully
+          schema:
+            $ref: '#/definitions/models.AdminUpdateCategoryResponse'
+        "400":
+          description: Invalid request data
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Update thread category
+      tags:
+      - Admin
+  /explore/top-users:
+    get:
+      consumes:
+      - application/json
+      description: Get top users ranked by follower count with optional limit
+      parameters:
+      - default: 3
+        description: Number of users to return
+        in: query
+        name: limit
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Top users retrieved successfully
+          schema:
+            allOf:
+            - $ref: '#/definitions/models.ApiResponse'
+            - properties:
+                data:
+                  additionalProperties: true
+                  type: object
+              type: object
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/models.ApiResponse'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/models.ApiResponse'
+      security:
+      - BearerAuth: []
+      summary: Get top 3 users by follower count
+      tags:
+      - Users
+  /login:
+    post:
+      consumes:
+      - application/json
+      description: Authenticate user and return JWT access token
+      parameters:
+      - description: User login credentials
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/models.LoginRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Login successful with JWT token
+          schema:
+            allOf:
+            - $ref: '#/definitions/models.ApiResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/models.LoginResponse'
+              type: object
+        "400":
+          description: Invalid request data
+          schema:
+            $ref: '#/definitions/models.ApiResponse'
+        "401":
+          description: Invalid credentials
+          schema:
+            $ref: '#/definitions/models.ApiResponse'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/models.ApiResponse'
+      summary: User login
+      tags:
+      - Authentication
+schemes:
+- http
+securityDefinitions:
+  BearerAuth:
+    description: Type "Bearer" followed by a space and JWT token.
+    in: header
+    name: Authorization
+    type: apiKey
+swagger: "2.0"

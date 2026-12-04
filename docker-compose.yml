@@ -1,0 +1,215 @@
+services:
+  # frontend:
+  #   build: ./frontend
+  #   image: ay-frontend:dev
+  #   container_name: ay-frontend-dev
+  #   ports:
+  #     - "80:4173"
+  #   environment:
+  #     - VITE_API_BASE_URL=http://localhost:8000
+  #   networks:
+  #     - ay_network
+  #   depends_on:
+  #     - api-gateway
+  api-gateway:
+    build: ./api-gateway
+    image: ay-api-gateway:dev
+    container_name: ay-api-gateway-dev
+    ports:
+      - "8000:8000"      
+    environment:
+      - PORT=8000
+      - JWT_SECRET=${JWT_SECRET:?Set JWT_SECRET in .env}
+      - USER_SERVICE_TARGET=user-service:50051
+      - THREAD_SERVICE_TARGET=thread-service:50052
+      - CHAT_SERVICE_TARGET=chat-service:50053
+      - COMMUNITY_SERVICE_TARGET=community-service:50054
+      - FLASK_SERVICE_URL=http://backend_flask:5000/verify
+      - FRONTEND_ORIGIN=http://localhost:80
+      - FRONTEND_OAUTH_CALLBACK_URL=http://localhost:80/login
+      - GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID:-}
+      - GOOGLE_CLIENT_SECRET=${GOOGLE_CLIENT_SECRET:-}
+      - GOOGLE_REDIRECT_URL=http://localhost:8000/google/callback
+    networks:
+      - ay_network    
+    depends_on:
+      user-service:
+        condition: service_healthy
+      thread-service:
+        condition: service_healthy
+      chat-service:
+        condition: service_started
+      community-service:
+        condition: service_healthy
+      backend_flask:
+        condition: service_healthy
+        
+  user-service:
+    build: ./services/user-service
+    image: ay-user-service:dev
+    container_name: ay-user-service-dev
+    expose:
+      - "50051"
+    environment:
+      - GRPC_PORT=50051
+      - DATABASE_DSN=host=postgres user=ay_user password=${AY_DB_PASSWORD:?Set AY_DB_PASSWORD in .env} dbname=ay_user_db port=5432 sslmode=disable TimeZone=Asia/Jakarta
+      - JWT_SECRET=${JWT_SECRET:?Set JWT_SECRET in .env}
+      - APP_NAME=AY Platform User Service
+      - AY_DEMO_PASSWORD=${AY_DEMO_PASSWORD:-}
+      - FRONTEND_BASE_URL=http://localhost:80
+      - FRONTEND_LOGIN_URL=http://localhost:80/login
+      - EMAIL_SMTP_HOST=${EMAIL_SMTP_HOST:-}
+      - EMAIL_SMTP_PORT=587
+      - EMAIL_SMTP_USERNAME=${EMAIL_SMTP_USERNAME:-}
+      - EMAIL_SMTP_PASSWORD=${EMAIL_SMTP_PASSWORD:-}
+      - EMAIL_SENDER_EMAIL=${EMAIL_SENDER_EMAIL:-}
+      - EMAIL_SENDER_NAME=AY Platform Notification
+      - NIK_ENCRYPTION_KEY=${NIK_ENCRYPTION_KEY:-}
+      - APP_LOG_LEVEL=DEBUG
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+    networks:
+      - ay_network
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started    
+    healthcheck:
+      test: ["CMD", "nc", "-z", "localhost", "50051"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 40s
+      
+      
+  thread-service:
+    build: ./services/thread-service
+    image: ay-thread-service:dev
+    container_name: ay-thread-service-dev
+    expose:
+      - "50052"
+    environment:
+      - GRPC_PORT=50052
+      - THREAD_DB_DSN=host=postgres user=ay_user password=${AY_DB_PASSWORD:?Set AY_DB_PASSWORD in .env} dbname=ay_thread_db port=5432 sslmode=disable TimeZone=Asia/Jakarta
+      - APP_NAME=AY Platform Thread Service
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+    networks:
+      - ay_network
+    depends_on:
+      postgres:
+        condition: service_healthy    
+    healthcheck:
+      test: ["CMD", "nc", "-z", "localhost", "50052"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 40s
+
+  chat-service:
+    build: ./services/chat-service
+    image: ay-chat-service:dev
+    container_name: ay-chat-service-dev
+    expose:
+      - "50053"
+    ports:
+      - "8080:8080"
+    environment:
+      - GRPC_PORT=50053
+      - CHAT_DB_DSN=host=postgres user=ay_user password=${AY_DB_PASSWORD:?Set AY_DB_PASSWORD in .env} dbname=ay_chat_db port=5432 sslmode=disable TimeZone=Asia/Jakarta
+      - APP_NAME=AY Platform Chat Service
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - WEBSOCKET_PORT=8080
+    networks:
+      - ay_network
+    depends_on:
+      postgres:
+        condition: service_healthy
+  community-service:
+    build: ./services/community-service
+    image: ay-community-service:dev
+    container_name: ay-community-service-dev
+    expose:
+      - "50054"
+    environment:
+      - GRPC_PORT=50054
+      - DATABASE_DSN=host=postgres user=ay_user password=${AY_DB_PASSWORD:?Set AY_DB_PASSWORD in .env} dbname=ay_community_db port=5432 sslmode=disable TimeZone=Asia/Jakarta
+      - APP_NAME=AY Platform Community Service
+      - APP_LOG_LEVEL=DEBUG
+    networks:
+      - ay_network
+    depends_on:
+      postgres:
+        condition: service_healthy    
+    healthcheck:
+      test: ["CMD", "nc", "-z", "localhost", "50054"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 40s
+  backend_flask:
+    build:
+      context: ./flask
+      dockerfile: Dockerfile
+    container_name: flask_face_verifier_service
+    expose:
+      - "5000"
+    environment:
+      - FLASK_ENV=production
+      - FLASK_APP=app.py
+      - MODEL_PATH=/app/FAYce_Recognition.keras
+    volumes:
+      - ./flask/FAYce_Recognition.keras:/app/FAYce_Recognition.keras:ro
+    restart: unless-stopped
+    networks:
+      - ay_network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5000/"] 
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+
+  postgres:
+    image: postgres:15-alpine
+    container_name: ay-postgres-dev
+    environment:
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      - POSTGRES_DB=postgres
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    networks:
+      - ay_network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: ay-redis-dev
+    expose:
+      - "6379"
+    volumes:
+      - redis-data:/data
+    networks:
+      - ay_network
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+networks:
+  ay_network:
+    driver: bridge
+
+volumes:
+  postgres-data:
+  redis-data:

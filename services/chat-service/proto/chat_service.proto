@@ -1,0 +1,174 @@
+syntax = "proto3";
+
+package chat;
+
+option go_package = ".";
+
+import "google/protobuf/timestamp.proto";
+
+service ChatService {
+  rpc CreateChat(CreateChatRequest) returns (CreateChatResponse);
+  rpc SendMessage(SendMessageRequest) returns (SendMessageResponse);
+  rpc GetMessages(GetMessagesRequest) returns (GetMessagesResponse);
+  rpc GetChats(GetChatsRequest) returns (GetChatsResponse);
+  rpc DeleteChat(DeleteChatRequest) returns (DeleteChatResponse);
+  rpc AddParticipant(AddParticipantRequest) returns (AddParticipantResponse);
+  rpc RemoveParticipant(RemoveParticipantRequest) returns (RemoveParticipantResponse);
+  rpc UnsendMessage(UnsendMessageRequest) returns (UnsendMessageResponse);
+  rpc SearchMessages(SearchMessagesRequest) returns (SearchMessagesResponse);
+  rpc GetChatDetails(GetChatDetailsRequest) returns (GetChatDetailsResponse);
+}
+
+message Chat {
+  string id = 1;
+  string name = 2;
+  bool is_group = 3;
+  string created_by = 4;
+  google.protobuf.Timestamp created_at = 5;
+  google.protobuf.Timestamp updated_at = 6;
+  repeated string participants = 7;
+  string last_message = 8;
+  google.protobuf.Timestamp last_message_at = 9;
+}
+
+message Message {
+  string id = 1;
+  string chat_id = 2;
+  string sender_id = 3;
+  string content = 4;
+  MessageType type = 5;
+  google.protobuf.Timestamp created_at = 6;
+  bool is_deleted = 7;
+  string media_url = 8;
+  string sender_username = 9;
+  string sender_name = 10;
+}
+
+enum MessageType {
+  TEXT = 0;
+  IMAGE = 1;
+  VIDEO = 2;
+  GIF = 3;
+}
+
+message CreateChatRequest {
+  string user_id = 1;
+  string name = 2;
+  bool is_group = 3;
+  repeated string participants = 4;
+}
+
+message CreateChatResponse {
+  bool success = 1;
+  string message = 2;
+  Chat chat = 3;
+}
+
+message SendMessageRequest {
+  string user_id = 1;
+  string chat_id = 2;
+  string content = 3;
+  MessageType type = 4;
+  string media_url = 5;
+}
+
+message SendMessageResponse {
+  bool success = 1;
+  string message = 2;
+  Message message_data = 3;
+}
+
+message GetMessagesRequest {
+  string user_id = 1;
+  string chat_id = 2;
+  int32 page = 3;
+  int32 limit = 4;
+}
+
+message GetMessagesResponse {
+  bool success = 1;
+  string message = 2;
+  repeated Message messages = 3;
+  int32 total = 4;
+}
+
+message GetChatsRequest {
+  string user_id = 1;
+  int32 page = 2;
+  int32 limit = 3;
+}
+
+message GetChatsResponse {
+  bool success = 1;
+  string message = 2;
+  repeated Chat chats = 3;
+  int32 total = 4;
+}
+
+message DeleteChatRequest {
+  string user_id = 1;
+  string chat_id = 2;
+}
+
+message DeleteChatResponse {
+  bool success = 1;
+  string message = 2;
+}
+
+message AddParticipantRequest {
+  string user_id = 1;
+  string chat_id = 2;
+  string participant_id = 3;
+}
+
+message AddParticipantResponse {
+  bool success = 1;
+  string message = 2;
+}
+
+message RemoveParticipantRequest {
+  string user_id = 1;
+  string chat_id = 2;
+  string participant_id = 3;
+}
+
+message RemoveParticipantResponse {
+  bool success = 1;
+  string message = 2;
+}
+
+message UnsendMessageRequest {
+  string user_id = 1;
+  string message_id = 2;
+}
+
+message UnsendMessageResponse {
+  bool success = 1;
+  string message = 2;
+}
+
+message SearchMessagesRequest {
+  string user_id = 1;
+  string query = 2;
+  string chat_id = 3;
+  int32 page = 4;
+  int32 limit = 5;
+}
+
+message SearchMessagesResponse {
+  bool success = 1;
+  string message = 2;
+  repeated Message messages = 3;
+  int32 total = 4;
+}
+
+message GetChatDetailsRequest {
+  string user_id = 1;
+  string chat_id = 2;
+}
+
+message GetChatDetailsResponse {
+  bool success = 1;
+  string message = 2;
+  Chat chat = 3;
+}
